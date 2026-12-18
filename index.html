@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b55">
+  <title>BETAMARK3D | Ödeme Bilgileri</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #102b55;
+      --navy-2: #183d70;
+      --ink: #12284a;
+      --muted: #617493;
+      --pale: #edf2ff;
+      --line: #dce5f7;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 16px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 12% 8%, #e7efff 0, transparent 34rem),
+        linear-gradient(145deg, #f8faff, #edf2fb);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(100%, 760px); }
+    .card {
+      overflow: hidden;
+      background: rgba(255,255,255,.96);
+      border: 1px solid #dce5f5;
+      border-radius: 26px;
+      box-shadow: 0 22px 60px rgba(20, 48, 91, .14);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 23px 26px;
+      color: white;
+      background: linear-gradient(115deg, #0d254b, #1b4278);
+    }
+    .brand-mark {
+      width: 46px; height: 46px; flex: 0 0 46px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 14px;
+      background: rgba(255,255,255,.1);
+    }
+    .brand-mark svg { width: 27px; height: 27px; }
+    .brand { font-size: clamp(1.25rem, 5vw, 1.8rem); font-weight: 850; letter-spacing: .045em; }
+    .subtitle { margin: 4px 0 0; color: #d7e4fa; font-size: .88rem; }
+    .accounts { padding: 8px 22px 18px; }
+    .account { padding: 22px 4px; }
+    .account + .account { border-top: 1px solid var(--line); }
+    .account-heading {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 15px;
+    }
+    .number {
+      width: 38px; height: 38px; flex: 0 0 38px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      color: white; background: var(--navy);
+      font-weight: 800;
+    }
+    .account-title { min-width: 0; flex: 1; }
+    .eyebrow {
+      display: block; margin-bottom: 2px;
+      color: var(--muted); font-size: .76rem; font-weight: 650;
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .holder {
+      font-size: clamp(1.02rem, 3.5vw, 1.22rem);
+      font-weight: 760; overflow-wrap: anywhere;
+    }
+    .copy-name, .copy-iban {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; border: 0; cursor: pointer;
+      font: inherit; font-weight: 700;
+      transition: transform .15s ease, background .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .copy-name {
+      width: 42px; height: 42px; flex: 0 0 42px;
+      border-radius: 13px; color: var(--navy);
+      background: #eaf0ff;
+    }
+    .copy-iban {
+      width: 100%; min-height: 58px; padding: 13px 15px;
+      border-radius: 15px; color: var(--navy);
+      background: var(--pale); text-align: left;
+    }
+    .copy-name:hover, .copy-iban:hover { background: #e1eaff; }
+    .copy-name:active, .copy-iban:active { transform: scale(.985); }
+    .copy-name svg, .copy-iban svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .iban-label {
+      color: var(--muted); font-size: .78rem; font-weight: 800;
+      letter-spacing: .08em;
+    }
+    .iban-value {
+      flex: 1; min-width: 0;
+      font-size: clamp(.91rem, 3.8vw, 1.12rem);
+      font-weight: 800; letter-spacing: .025em;
+      overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+    }
+    .copy-hint { margin: 8px 2px 0; color: var(--muted); font-size: .76rem; }
+    .footer {
+      padding: 0 26px 22px; color: #71819b;
+      text-align: center; font-size: .75rem;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px;
+      transform: translate(-50%, 18px);
+      padding: 12px 17px; border-radius: 999px;
+      color: white; background: #102b55;
+      box-shadow: 0 8px 28px rgba(10,30,60,.25);
+      font-size: .9rem; font-weight: 700;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    button:focus-visible { outline: 3px solid #80aaff; outline-offset: 3px; }
+    @media (min-width: 600px) {
+      body { padding: 42px 24px; }
+      .accounts { padding: 12px 30px 22px; }
+      .account { padding: 27px 4px; }
+      .copy-iban { min-height: 66px; padding: 15px 19px; }
+      .iban-label { font-size: .86rem; }
+    }
+    @media (max-width: 360px) {
+      body { padding: 14px 10px; }
+      .header { padding: 19px 17px; }
+      .accounts { padding-inline: 15px; }
+      .account-heading { gap: 9px; }
+      .copy-name { width: 38px; height: 38px; flex-basis: 38px; }
+      .copy-iban { gap: 9px; padding: 12px 10px; }
+      .iban-label { font-size: .7rem; }
+      .iban-value { font-size: .86rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" aria-label="BETAMARK3D ödeme bilgileri">
+      <header class="header">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="14" rx="2.5"></rect>
+            <path d="M7 7V5.5A2.5 2.5 0 0 1 9.5 3H18"></path>
+            <path d="M16 13h5"></path><circle cx="16" cy="14" r=".7" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand">BETAMARK3D</div>
+          <p class="subtitle">Banka ve ödeme bilgileri</p>
+        </div>
+      </header>
+
+      <div class="accounts">
+        <article class="account">
+          <div class="account-heading">
+            <div class="number">1</div>
+            <div class="account-title">
+              <span class="eyebrow">Hesap sahibi</span>
+              <div class="holder" id="name1">Tarık Yücel</div>
+            </div>
+            <button class="copy-name" type="button" data-copy="Tarık Yücel" aria-label="Tarık Yücel adını kopyala" title="Adı kopyala">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+            </button>
+          </div>
+          <button class="copy-iban" type="button" data-copy="TR59 0001 0090 1030 3750 0050 01" aria-label="Birinci IBAN numarasını kopyala">
+            <span class="iban-label">IBAN</span>
+            <span class="iban-value">TR59 0001 0090 1030 3750 0050 01</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+          </button>
+          <p class="copy-hint">İsim veya IBAN alanına dokunarak kopyalayabilirsiniz.</p>
+        </article>
+
+        <article class="account">
+          <div class="account-heading">
+            <div class="number">2</div>
+            <div class="account-title">
+              <span class="eyebrow">Hesap sahibi</span>
+              <div class="holder" id="name2">Yaşar Berat Balkarlı</div>
+            </div>
+            <button class="copy-name" type="button" data-copy="Yaşar Berat Balkarlı" aria-label="Yaşar Berat Balkarlı adını kopyala" title="Adı kopyala">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+            </button>
+          </div>
+          <button class="copy-iban" type="button" data-copy="TR86 0004 6010 3188 8000 0744 03" aria-label="İkinci IBAN numarasını kopyala">
+            <span class="iban-label">IBAN</span>
+            <span class="iban-value">TR86 0004 6010 3188 8000 0744 03</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>
+          </button>
+          <p class="copy-hint">İsim veya IBAN alanına dokunarak kopyalayabilirsiniz.</p>
+        </article>
+      </div>
+      <footer class="footer">BETAMARK3D · Güvenli ve kolay ödeme</footer>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    async function copyText(value) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const field = document.createElement('textarea');
+          field.value = value;
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          document.body.appendChild(field);
+          field.select();
+          const ok = document.execCommand('copy');
+          field.remove();
+          if (!ok) throw new Error('Copy failed');
+        }
+        toast.textContent = 'Kopyalandı: ' + value;
+        toast.classList.add('show');
+      } catch (error) {
+        toast.textContent = 'Kopyalama desteklenmiyor. Metni seçip kopyalayabilirsiniz.';
+        toast.classList.add('show');
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+    document.querySelectorAll('[data-copy]').forEach(button => {
+      button.addEventListener('click', () => copyText(button.dataset.copy));
+    });
+  </script>
+</body>
+</html>
